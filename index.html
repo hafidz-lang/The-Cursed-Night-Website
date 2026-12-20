@@ -187,6 +187,7 @@ h1 span{
   font:600 12px var(--font-ui);
   letter-spacing:1.4px;
   text-transform:uppercase;
+  cursor:pointer;
   box-shadow:0 8px 24px rgba(165,30,41,0.32);
   transition:transform .25s ease,box-shadow .25s ease,background .25s ease,border-color .25s ease;
 }
@@ -206,6 +207,18 @@ h1 span{
   background:rgba(32,34,42,0.92);
   border-color:rgba(255,255,255,0.42);
   box-shadow:0 12px 28px rgba(0,0,0,0.5);
+}
+.btn.dl{
+  margin-top:10px;
+  background:linear-gradient(135deg,#24262e,#14151a);
+  border:1px solid var(--border-red);
+  color:#f4f1ec;
+  box-shadow:0 8px 24px rgba(0,0,0,0.5),0 0 18px rgba(193,44,55,0.18);
+}
+.btn.dl:hover{
+  background:linear-gradient(135deg,#a5222c,var(--accent-deep));
+  border-color:#e0636a;
+  box-shadow:0 12px 32px rgba(193,44,55,0.42);
 }
 
 /* Sections */
@@ -359,9 +372,15 @@ h2{
   border-top:1px solid var(--border);
 }
 .contact .kicker::before{display:none}
-.contact a{
+.contact-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  margin-top:18px;
+}
+.contact a.email-link{
   display:inline-block;
-  margin-top:12px;
   padding:10px 20px;
   color:#fff;
   font:500 clamp(14px,2vw,16px) var(--font-ui);
@@ -373,10 +392,50 @@ h2{
   transition:background .25s ease,transform .25s ease,box-shadow .25s ease;
   word-break:break-word;
 }
-.contact a:hover{
+.contact a.email-link:hover{
   background:rgba(193,44,55,0.28);
   transform:translateY(-2px);
   box-shadow:0 8px 24px rgba(193,44,55,0.28);
+}
+
+/* Modal Pop-up */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(3,4,6,0.82);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.modal-overlay.show{display:flex;animation:fadeIn .22s ease both}
+.modal-box{
+  width:min(420px,100%);
+  background:linear-gradient(180deg,#16171d,#0e0f13);
+  border:1px solid var(--border-red);
+  border-radius:6px;
+  padding:32px 26px 26px;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,0.85),0 0 36px rgba(193,44,55,0.25);
+  animation:popIn .26s cubic-bezier(.22,1,.36,1) both;
+}
+.modal-box h3{
+  font-family:var(--font-display);
+  margin:0 0 10px;
+  font-size:22px;
+  color:#fff;
+}
+.modal-box p{
+  margin:0 0 22px;
+  color:#d0ced6;
+  font-size:15px;
+}
+.modal-box .btn{
+  margin:0;
+  min-width:140px;
 }
 
 /* Footer */
@@ -393,6 +452,14 @@ footer{
 @keyframes fadeUp{
   from{opacity:0;transform:translateY(22px)}
   to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes popIn{
+  from{opacity:0;transform:scale(0.92) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
 }
 
 /* Tablet */
@@ -422,6 +489,224 @@ footer{
     min-height:92svh;
     background:
       linear-gradient(180deg,rgba(5,6,9,0.72) 0%,rgba(7,8,11,0.88) 65%,var(--bg) 100%),
+      url('assets/gameplay-home.png') center top/cover no-repeat,
+      #101115;
+  }
+  .hero-copy{
+    padding:136px 0 64px;
+    text-align:left;
+  }
+  .btn{
+    width:100%;
+    margin:6px 0;
+  }
+  .story{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr}
+  .card img{height:260px}
+}
+
+/* Android Layar Kecil */
+@media(max-width:420px){
+  .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card img{height:200px}
+  .card div{padding:12px}
+  .card h3{font-size:16px}
+  .card p{font-size:9.5px;letter-spacing:0.8px}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="wrap">
+<nav>
+<strong>THE <span>CURSED NIGHT</span></strong>
+<div>
+<a href="#cerita">Cerita</a>
+<a href="#trailer">Trailer</a>
+<a href="#karakter">Karakter</a>
+<a href="#kontak">Kontak</a>
+</div>
+</nav>
+</div>
+</header>
+
+<main>
+
+<section class="hero">
+<div class="wrap">
+<div class="hero-copy">
+<div class="kicker">Game horor misteri • Indonesia</div>
+<h1>The Cursed<span>Night</span></h1>
+<div class="kicker">Desa Terkutuk</div>
+<p class="tag">“Sebuah desa yang menyimpan rahasia kelam selama bertahun-tahun...”</p>
+<a class="btn" href="#trailer">Tonton trailer</a>
+<a class="btn alt" href="#cerita">Jelajahi cerita</a>
+<br>
+<a class="btn dl download-trigger" href="#">Klik disini untuk download</a>
+</div>
+</div>
+</section>
+
+<section class="dark" id="cerita">
+<div class="wrap story">
+<img src="assets/all-characters.png" alt="Kumpulan karakter The Cursed Night" style="object-fit:contain;object-position:center;background:#08090b;">
+<div>
+<div class="kicker">Tentang permainan</div>
+<h2>Malam ketika desa berubah.</h2>
+<p class="muted">Di balik suasana tenang Desa Wanasetra, tersimpan kisah lama yang tak pernah benar-benar selesai. Arya kembali dan mendapati dirinya terjebak dalam rangkaian kejadian misterius.</p>
+<p class="muted">Jelajahi lingkungan desa, temukan petunjuk, pecahkan teka-teki, dan ungkap rahasia yang selama ini disembunyikan.</p>
+</div>
+</div>
+</section>
+
+<section id="trailer">
+<div class="wrap">
+<div class="kicker">Cuplikan resmi</div>
+<h2>Trailer permainan</h2>
+<p class="muted">Saksikan cuplikan gameplay resmi The Cursed Night.</p>
+
+<div class="trailer">
+<iframe
+  src="https://www.youtube.com/embed/xDjnxhThT5o"
+  title="Trailer The Cursed Night"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowfullscreen>
+</iframe>
+</div>
+
+</div>
+</section>
+
+<section class="dark" id="karakter">
+<div class="wrap">
+<div class="kicker">Tokoh dalam kisah</div>
+<h2>Kenali karakter</h2>
+<p class="muted">Karakter utama dan sosok penting di Desa Wanasetra.</p>
+
+<div class="cards">
+
+<article class="card">
+<img src="assets/arya.png" alt="Arya">
+<div><h3>Arya</h3><p>Karakter utama / pemain</p></div>
+</article>
+
+<article class="card">
+<img src="assets/bima.png" alt="Bima">
+<div><h3>Bima</h3><p>Teman Arya</p></div>
+</article>
+
+<article class="card">
+<img src="assets/pak-lurah.png" alt="Pak Lurah">
+<div><h3>Pak Lurah</h3><p>Kepala Desa Wanasetra</p></div>
+</article>
+
+<article class="card">
+<img src="assets/siti.png" alt="Siti">
+<div><h3>Siti</h3><p>Ibu Arya</p></div>
+</article>
+
+<article class="card">
+<img src="assets/mbah-sastro.png" alt="Mbah Sastro">
+<div><h3>Mbah Sastro</h3><p>Sesepuh desa</p></div>
+</article>
+
+<article class="card">
+<img src="assets/hantu-utama.png" alt="Hantu Utama">
+<div><h3>Hantu Utama</h3><p>Sosok penuh kutukan</p></div>
+</article>
+
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="kicker">Pengalaman bermain</div>
+<h2>Ungkap misteri desa</h2>
+
+<div class="features">
+<div class="feature">
+<h3>Jelajahi</h3>
+<p>Telusuri sudut desa dan tempat-tempat yang menyimpan petunjuk.</p>
+</div>
+
+<div class="feature">
+<h3>Pecahkan teka-teki</h3>
+<p>Amati benda di sekitar dan rangkai petunjuk untuk melanjutkan perjalanan.</p>
+</div>
+
+<div class="feature">
+<h3>Temukan kebenaran</h3>
+<p>Ikuti kisah setiap karakter dan ungkap rahasia Desa Wanasetra.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="contact" id="kontak">
+<div class="wrap">
+<div class="kicker">Informasi & pertanyaan</div>
+<h2>Ikuti perkembangan game</h2>
+<p class="muted">Untuk informasi lebih lanjut, hubungi pengembang melalui email.</p>
+<div class="contact-actions">
+<a class="email-link" href="mailto:kolilang63@gmail.com">kolilang63@gmail.com</a>
+<a class="btn dl download-trigger" href="#">Klik disini untuk download</a>
+</div>
+</div>
+</section>
+
+</main>
+
+<!-- Pop-up pemberitahuan download -->
+<div class="modal-overlay" id="devModal" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+  <div class="modal-box">
+    <h3 id="devModalTitle">Informasi Download</h3>
+    <p>Game ini masih dalam tahap pengembangan.</p>
+    <button class="btn" id="closeModal" type="button">Tutup</button>
+  </div>
+</div>
+
+<footer>
+<div class="wrap">© 2026 THE CURSED NIGHT: DESA TERKUTUK · DIBUAT DI INDONESIA</div>
+</footer>
+
+<script>
+// Ganti tanda kutip di bawah ini dengan link file download saat game sudah siap.
+// Contoh: const LINK_DOWNLOAD = "download/the-cursed-night.apk";
+const LINK_DOWNLOAD = "";
+
+const devModal = document.getElementById("devModal");
+const closeModal = document.getElementById("closeModal");
+const downloadButtons = document.querySelectorAll(".download-trigger");
+
+downloadButtons.forEach((btn) => {
+  if (LINK_DOWNLOAD.trim() !== "") {
+    btn.setAttribute("href", LINK_DOWNLOAD);
+    btn.setAttribute("download", "");
+  } else {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      devModal.classList.add("show");
+    });
+  }
+});
+
+closeModal.addEventListener("click", () => {
+  devModal.classList.remove("show");
+});
+
+devModal.addEventListener("click", (e) => {
+  if (e.target === devModal) {
+    devModal.classList.remove("show");
+  }
+});
+</script>
+
+</body>
+</html>
+0.72) 0%,rgba(7,8,11,0.88) 65%,var(--bg) 100%),
       url('assets/gameplay-home.png') center top/cover no-repeat,
       #101115;
   }
