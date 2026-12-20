@@ -26,6 +26,7 @@
   --font-display:'Cinzel',Georgia,serif;
   --font-body:'Lora',Georgia,serif;
   --font-ui:'Inter',Arial,sans-serif;
+  --ease-cinematic:cubic-bezier(.22,1,.36,1);
 }
 
 *{box-sizing:border-box}
@@ -39,6 +40,33 @@ body{
   overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
 }
+
+/* Indikator progres scroll di atas layar */
+.scroll-progress{
+  position:fixed;
+  top:0;
+  left:0;
+  width:0%;
+  height:3px;
+  z-index:60;
+  background:linear-gradient(90deg,var(--accent-deep),var(--accent),#ff6b74);
+  box-shadow:0 0 12px rgba(193,44,55,0.7);
+  pointer-events:none;
+  transition:width .08s linear;
+}
+
+/* Tirai transisi halus saat berpindah bagian via navigasi */
+.section-veil{
+  position:fixed;
+  inset:0;
+  z-index:55;
+  pointer-events:none;
+  opacity:0;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(193,44,55,0.18),rgba(4,5,7,0.92) 72%);
+  transition:opacity .28s var(--ease-cinematic);
+}
+.section-veil.active{opacity:1}
 
 /* Efek vignette tipis sinematik */
 body::after{
@@ -65,6 +93,11 @@ header{
   backdrop-filter:blur(8px);
   -webkit-backdrop-filter:blur(8px);
   border-bottom:1px solid rgba(255,255,255,0.04);
+  transition:background .3s ease,box-shadow .3s ease;
+}
+header.scrolled{
+  background:rgba(6,7,10,0.95);
+  box-shadow:0 10px 30px rgba(0,0,0,0.65);
 }
 nav{
   min-height:74px;
@@ -108,8 +141,10 @@ nav a::after{
   background:var(--accent);
   transition:width .25s ease;
 }
-nav a:hover{color:#fff}
-nav a:hover::after{width:100%}
+nav a:hover,
+nav a.active-link{color:#fff}
+nav a:hover::after,
+nav a.active-link::after{width:100%}
 
 /* Hero Section */
 .hero{
@@ -127,7 +162,7 @@ nav a:hover::after{width:100%}
 .hero-copy{
   padding:130px 0 90px;
   max-width:650px;
-  animation:fadeUp .9s cubic-bezier(.22,1,.36,1) both;
+  animation:fadeUp .95s var(--ease-cinematic) both;
 }
 .kicker{
   font:600 11px var(--font-ui);
@@ -159,6 +194,7 @@ h1 span{
   display:block;
   color:var(--accent);
   text-shadow:0 0 28px rgba(193,44,55,0.42),0 6px 30px rgba(0,0,0,0.9);
+  animation:emberPulse 4.5s ease-in-out infinite;
 }
 .tag{
   font-size:clamp(17px,2.4vw,21px);
@@ -169,6 +205,26 @@ h1 span{
   padding-left:16px;
   border-left:2px solid var(--accent);
   text-shadow:0 2px 12px rgba(0,0,0,0.8);
+}
+
+/* Animasi perpindahan / reveal antar bagian */
+[data-reveal]{
+  opacity:0;
+  transform:translateY(28px) scale(0.985);
+  filter:blur(3px);
+  transition:
+    opacity .75s var(--ease-cinematic),
+    transform .75s var(--ease-cinematic),
+    filter .75s var(--ease-cinematic);
+  transition-delay:var(--delay,0ms);
+  will-change:opacity,transform,filter;
+}
+[data-reveal="left"]{transform:translateX(-28px) scale(0.985)}
+[data-reveal="right"]{transform:translateX(28px) scale(0.985)}
+[data-reveal].is-visible{
+  opacity:1;
+  transform:translate(0,0) scale(1);
+  filter:blur(0);
 }
 
 /* Buttons */
@@ -255,11 +311,12 @@ h2{
   border:1px solid var(--border);
   border-radius:4px;
   box-shadow:0 20px 50px rgba(0,0,0,0.65),0 0 0 1px rgba(193,44,55,0.12);
-  transition:transform .4s ease,border-color .4s ease;
+  transition:transform .45s var(--ease-cinematic),border-color .4s ease,box-shadow .4s ease;
 }
 .story img:hover{
-  transform:scale(1.015);
+  transform:scale(1.02);
   border-color:var(--border-red);
+  box-shadow:0 24px 60px rgba(0,0,0,0.8),0 0 28px rgba(193,44,55,0.2);
 }
 
 /* Trailer */
@@ -292,12 +349,12 @@ h2{
   border:1px solid var(--border);
   border-radius:5px;
   overflow:hidden;
-  transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s ease,box-shadow .35s ease;
+  transition:transform .38s var(--ease-cinematic),border-color .35s ease,box-shadow .35s ease;
 }
 .card:hover{
-  transform:translateY(-6px);
+  transform:translateY(-7px);
   border-color:var(--border-red);
-  box-shadow:0 18px 38px rgba(0,0,0,0.7),0 0 24px rgba(193,44,55,0.18);
+  box-shadow:0 18px 38px rgba(0,0,0,0.7),0 0 24px rgba(193,44,55,0.2);
 }
 .card img{
   width:100%;
@@ -306,7 +363,7 @@ h2{
   object-position:center 15%;
   display:block;
   filter:contrast(1.04) saturate(0.95);
-  transition:transform .5s ease,filter .4s ease;
+  transition:transform .55s var(--ease-cinematic),filter .4s ease;
 }
 .card:hover img{
   transform:scale(1.05);
@@ -344,10 +401,10 @@ h2{
   border-top:2px solid rgba(193,44,55,0.6);
   border-radius:4px;
   background:linear-gradient(180deg,#15161b 0%,#101115 100%);
-  transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+  transition:transform .35s var(--ease-cinematic),border-color .3s ease,box-shadow .3s ease;
 }
 .feature:hover{
-  transform:translateY(-4px);
+  transform:translateY(-5px);
   border-color:var(--border-red);
   box-shadow:0 14px 30px rgba(0,0,0,0.55);
 }
@@ -420,7 +477,7 @@ h2{
   padding:32px 26px 26px;
   text-align:center;
   box-shadow:0 24px 60px rgba(0,0,0,0.85),0 0 36px rgba(193,44,55,0.25);
-  animation:popIn .26s cubic-bezier(.22,1,.36,1) both;
+  animation:popIn .26s var(--ease-cinematic) both;
 }
 .modal-box h3{
   font-family:var(--font-display);
@@ -450,8 +507,12 @@ footer{
 }
 
 @keyframes fadeUp{
-  from{opacity:0;transform:translateY(22px)}
+  from{opacity:0;transform:translateY(24px)}
   to{opacity:1;transform:translateY(0)}
+}
+@keyframes emberPulse{
+  0%,100%{text-shadow:0 0 24px rgba(193,44,55,0.38),0 6px 30px rgba(0,0,0,0.9)}
+  50%{text-shadow:0 0 38px rgba(224,99,106,0.62),0 6px 30px rgba(0,0,0,0.92)}
 }
 @keyframes fadeIn{
   from{opacity:0}
@@ -460,6 +521,16 @@ footer{
 @keyframes popIn{
   from{opacity:0;transform:scale(0.92) translateY(8px)}
   to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+/* Hormati preferensi reduced motion */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .hero-copy,h1 span,.modal-overlay.show,.modal-box{animation:none}
+  [data-reveal],[data-reveal="left"],[data-reveal="right"]{
+    opacity:1;transform:none;filter:none;transition:none;
+  }
+  .section-veil{display:none}
 }
 
 /* Tablet */
@@ -517,7 +588,10 @@ footer{
 </head>
 
 <body>
-<header>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<div class="section-veil" id="sectionVeil" aria-hidden="true"></div>
+
+<header id="mainHeader">
 <div class="wrap">
 <nav>
 <strong>THE <span>CURSED NIGHT</span></strong>
@@ -550,8 +624,8 @@ footer{
 
 <section class="dark" id="cerita">
 <div class="wrap story">
-<img src="assets/all-characters.png" alt="Kumpulan karakter The Cursed Night" style="object-fit:contain;object-position:center;background:#08090b;">
-<div>
+<img src="assets/all-characters.png" alt="Kumpulan karakter The Cursed Night" style="object-fit:contain;object-position:center;background:#08090b;" data-reveal="left">
+<div data-reveal="right">
 <div class="kicker">Tentang permainan</div>
 <h2>Malam ketika desa berubah.</h2>
 <p class="muted">Di balik suasana tenang Desa Wanasetra, tersimpan kisah lama yang tak pernah benar-benar selesai. Arya kembali dan mendapati dirinya terjebak dalam rangkaian kejadian misterius.</p>
@@ -562,11 +636,13 @@ footer{
 
 <section id="trailer">
 <div class="wrap">
+<div data-reveal>
 <div class="kicker">Cuplikan resmi</div>
 <h2>Trailer permainan</h2>
 <p class="muted">Saksikan cuplikan gameplay resmi The Cursed Night.</p>
+</div>
 
-<div class="trailer">
+<div class="trailer" data-reveal style="--delay:120ms">
 <iframe
   src="https://www.youtube.com/embed/xDjnxhThT5o"
   title="Trailer The Cursed Night"
@@ -581,38 +657,40 @@ footer{
 
 <section class="dark" id="karakter">
 <div class="wrap">
+<div data-reveal>
 <div class="kicker">Tokoh dalam kisah</div>
 <h2>Kenali karakter</h2>
 <p class="muted">Karakter utama dan sosok penting di Desa Wanasetra.</p>
+</div>
 
 <div class="cards">
 
-<article class="card">
+<article class="card" data-reveal style="--delay:0ms">
 <img src="assets/arya.png" alt="Arya">
 <div><h3>Arya</h3><p>Karakter utama / pemain</p></div>
 </article>
 
-<article class="card">
+<article class="card" data-reveal style="--delay:80ms">
 <img src="assets/bima.png" alt="Bima">
 <div><h3>Bima</h3><p>Teman Arya</p></div>
 </article>
 
-<article class="card">
+<article class="card" data-reveal style="--delay:160ms">
 <img src="assets/pak-lurah.png" alt="Pak Lurah">
 <div><h3>Pak Lurah</h3><p>Kepala Desa Wanasetra</p></div>
 </article>
 
-<article class="card">
+<article class="card" data-reveal style="--delay:240ms">
 <img src="assets/siti.png" alt="Siti">
 <div><h3>Siti</h3><p>Ibu Arya</p></div>
 </article>
 
-<article class="card">
+<article class="card" data-reveal style="--delay:320ms">
 <img src="assets/mbah-sastro.png" alt="Mbah Sastro">
 <div><h3>Mbah Sastro</h3><p>Sesepuh desa</p></div>
 </article>
 
-<article class="card">
+<article class="card" data-reveal style="--delay:400ms">
 <img src="assets/hantu-utama.png" alt="Hantu Utama">
 <div><h3>Hantu Utama</h3><p>Sosok penuh kutukan</p></div>
 </article>
@@ -623,21 +701,23 @@ footer{
 
 <section>
 <div class="wrap">
+<div data-reveal>
 <div class="kicker">Pengalaman bermain</div>
 <h2>Ungkap misteri desa</h2>
+</div>
 
 <div class="features">
-<div class="feature">
+<div class="feature" data-reveal style="--delay:0ms">
 <h3>Jelajahi</h3>
 <p>Telusuri sudut desa dan tempat-tempat yang menyimpan petunjuk.</p>
 </div>
 
-<div class="feature">
+<div class="feature" data-reveal style="--delay:110ms">
 <h3>Pecahkan teka-teki</h3>
 <p>Amati benda di sekitar dan rangkai petunjuk untuk melanjutkan perjalanan.</p>
 </div>
 
-<div class="feature">
+<div class="feature" data-reveal style="--delay:220ms">
 <h3>Temukan kebenaran</h3>
 <p>Ikuti kisah setiap karakter dan ungkap rahasia Desa Wanasetra.</p>
 </div>
@@ -646,7 +726,7 @@ footer{
 </section>
 
 <section class="contact" id="kontak">
-<div class="wrap">
+<div class="wrap" data-reveal>
 <div class="kicker">Informasi & pertanyaan</div>
 <h2>Ikuti perkembangan game</h2>
 <p class="muted">Untuk informasi lebih lanjut, hubungi pengembang melalui email.</p>
@@ -702,179 +782,73 @@ devModal.addEventListener("click", (e) => {
     devModal.classList.remove("show");
   }
 });
+
+// 1. Scroll reveal untuk tiap perpindahan bagian, kartu karakter, dan fitur
+const revealEls = document.querySelectorAll("[data-reveal]");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+  revealEls.forEach((el) => el.classList.add("is-visible"));
+} else {
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+  revealEls.forEach((el) => revealObserver.observe(el));
+}
+
+// 2. Progres scroll + header menebal + penanda menu aktif
+const scrollProgress = document.getElementById("scrollProgress");
+const mainHeader = document.getElementById("mainHeader");
+const navLinks = Array.from(document.querySelectorAll("nav a[href^='#']"));
+const sections = navLinks
+  .map((link) => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+
+function updateScrollUI() {
+  const scrollTop = window.scrollY || document.documentElement.scrollTop;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+  scrollProgress.style.width = pct + "%";
+  mainHeader.classList.toggle("scrolled", scrollTop > 36);
+
+  const marker = scrollTop + window.innerHeight * 0.35;
+  let activeId = "";
+  sections.forEach((sec) => {
+    if (marker >= sec.offsetTop) activeId = sec.id;
+  });
+  navLinks.forEach((link) => {
+    link.classList.toggle("active-link", link.getAttribute("href") === "#" + activeId);
+  });
+}
+
+window.addEventListener("scroll", updateScrollUI, { passive: true });
+updateScrollUI();
+
+// 3. Transisi tirai halus saat klik navigasi atau tombol anchor
+const sectionVeil = document.getElementById("sectionVeil");
+let veilTimer;
+
+document.querySelectorAll("a[href^='#']").forEach((anchor) => {
+  const href = anchor.getAttribute("href");
+  if (href === "#" || anchor.classList.contains("download-trigger")) return;
+  anchor.addEventListener("click", () => {
+    if (prefersReducedMotion) return;
+    clearTimeout(veilTimer);
+    sectionVeil.classList.add("active");
+    veilTimer = setTimeout(() => {
+      sectionVeil.classList.remove("active");
+    }, 340);
+  });
+});
 </script>
-
-</body>
-</html>
-0.72) 0%,rgba(7,8,11,0.88) 65%,var(--bg) 100%),
-      url('assets/gameplay-home.png') center top/cover no-repeat,
-      #101115;
-  }
-  .hero-copy{
-    padding:136px 0 64px;
-    text-align:left;
-  }
-  .btn{
-    width:100%;
-    margin:6px 0;
-  }
-  .story{grid-template-columns:1fr}
-  .features{grid-template-columns:1fr}
-  .card img{height:260px}
-}
-
-/* Android Layar Kecil */
-@media(max-width:420px){
-  .cards{grid-template-columns:repeat(2,1fr);gap:10px}
-  .card img{height:200px}
-  .card div{padding:12px}
-  .card h3{font-size:16px}
-  .card p{font-size:9.5px;letter-spacing:0.8px}
-}
-</style>
-</head>
-
-<body>
-<header>
-<div class="wrap">
-<nav>
-<strong>THE <span>CURSED NIGHT</span></strong>
-<div>
-<a href="#cerita">Cerita</a>
-<a href="#trailer">Trailer</a>
-<a href="#karakter">Karakter</a>
-<a href="#kontak">Kontak</a>
-</div>
-</nav>
-</div>
-</header>
-
-<main>
-
-<section class="hero">
-<div class="wrap">
-<div class="hero-copy">
-<div class="kicker">Game horor misteri • Indonesia</div>
-<h1>The Cursed<span>Night</span></h1>
-<div class="kicker">Desa Terkutuk</div>
-<p class="tag">“Sebuah desa yang menyimpan rahasia kelam selama bertahun-tahun...”</p>
-<a class="btn" href="#trailer">Tonton trailer</a>
-<a class="btn alt" href="#cerita">Jelajahi cerita</a>
-</div>
-</div>
-</section>
-
-<section class="dark" id="cerita">
-<div class="wrap story">
-<img src="assets/all-characters.png" alt="Kumpulan karakter The Cursed Night" style="object-fit:contain;object-position:center;background:#08090b;">
-<div>
-<div class="kicker">Tentang permainan</div>
-<h2>Malam ketika desa berubah.</h2>
-<p class="muted">Di balik suasana tenang Desa Wanasetra, tersimpan kisah lama yang tak pernah benar-benar selesai. Arya kembali dan mendapati dirinya terjebak dalam rangkaian kejadian misterius.</p>
-<p class="muted">Jelajahi lingkungan desa, temukan petunjuk, pecahkan teka-teki, dan ungkap rahasia yang selama ini disembunyikan.</p>
-</div>
-</div>
-</section>
-
-<section id="trailer">
-<div class="wrap">
-<div class="kicker">Cuplikan resmi</div>
-<h2>Trailer permainan</h2>
-<p class="muted">Saksikan cuplikan gameplay resmi The Cursed Night.</p>
-
-<div class="trailer">
-<iframe
-  src="https://www.youtube.com/embed/xDjnxhThT5o"
-  title="Trailer The Cursed Night"
-  frameborder="0"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-  allowfullscreen>
-</iframe>
-</div>
-
-</div>
-</section>
-
-<section class="dark" id="karakter">
-<div class="wrap">
-<div class="kicker">Tokoh dalam kisah</div>
-<h2>Kenali karakter</h2>
-<p class="muted">Karakter utama dan sosok penting di Desa Wanasetra.</p>
-
-<div class="cards">
-
-<article class="card">
-<img src="assets/arya.png" alt="Arya">
-<div><h3>Arya</h3><p>Karakter utama / pemain</p></div>
-</article>
-
-<article class="card">
-<img src="assets/bima.png" alt="Bima">
-<div><h3>Bima</h3><p>Teman Arya</p></div>
-</article>
-
-<article class="card">
-<img src="assets/pak-lurah.png" alt="Pak Lurah">
-<div><h3>Pak Lurah</h3><p>Kepala Desa Wanasetra</p></div>
-</article>
-
-<article class="card">
-<img src="assets/siti.png" alt="Siti">
-<div><h3>Siti</h3><p>Ibu Arya</p></div>
-</article>
-
-<article class="card">
-<img src="assets/mbah-sastro.png" alt="Mbah Sastro">
-<div><h3>Mbah Sastro</h3><p>Sesepuh desa</p></div>
-</article>
-
-<article class="card">
-<img src="assets/hantu-utama.png" alt="Hantu Utama">
-<div><h3>Hantu Utama</h3><p>Sosok penuh kutukan</p></div>
-</article>
-
-</div>
-</div>
-</section>
-
-<section>
-<div class="wrap">
-<div class="kicker">Pengalaman bermain</div>
-<h2>Ungkap misteri desa</h2>
-
-<div class="features">
-<div class="feature">
-<h3>Jelajahi</h3>
-<p>Telusuri sudut desa dan tempat-tempat yang menyimpan petunjuk.</p>
-</div>
-
-<div class="feature">
-<h3>Pecahkan teka-teki</h3>
-<p>Amati benda di sekitar dan rangkai petunjuk untuk melanjutkan perjalanan.</p>
-</div>
-
-<div class="feature">
-<h3>Temukan kebenaran</h3>
-<p>Ikuti kisah setiap karakter dan ungkap rahasia Desa Wanasetra.</p>
-</div>
-</div>
-</div>
-</section>
-
-<section class="contact" id="kontak">
-<div class="wrap">
-<div class="kicker">Informasi & pertanyaan</div>
-<h2>Ikuti perkembangan game</h2>
-<p class="muted">Untuk informasi lebih lanjut, hubungi pengembang melalui email.</p>
-<a href="mailto:kolilang63@gmail.com">kolilang63@gmail.com</a>
-</div>
-</section>
-
-</main>
-
-<footer>
-<div class="wrap">© 2026 THE CURSED NIGHT: DESA TERKUTUK · DIBUAT DI INDONESIA</div>
-</footer>
 
 </body>
 </html>
