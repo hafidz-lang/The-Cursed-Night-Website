@@ -584,10 +584,82 @@ footer{
   .card h3{font-size:16px}
   .card p{font-size:9.5px;letter-spacing:0.8px}
 }
+
+/* Intro Splash Overlay */
+.intro-splash{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#040507;
+  opacity:1;
+  visibility:visible;
+  transition:opacity .65s var(--ease-cinematic),visibility .65s var(--ease-cinematic);
+}
+.intro-splash.is-hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.intro-splash video{
+  width:min(960px,100vw);
+  max-height:100svh;
+  object-fit:contain;
+  display:block;
+}
+.intro-skip{
+  position:fixed;
+  right:20px;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  z-index:210;
+  padding:9px 16px;
+  border-radius:3px;
+  border:1px solid rgba(255,255,255,0.22);
+  background:rgba(12,13,18,0.78);
+  color:#f4f1ec;
+  font:600 11px var(--font-ui);
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+  transition:background .2s ease,border-color .2s ease;
+}
+.intro-skip:hover{
+  background:rgba(193,44,55,0.85);
+  border-color:#e0636a;
+}
+.intro-sound-btn{
+  position:fixed;
+  left:20px;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  z-index:210;
+  padding:9px 16px;
+  border-radius:3px;
+  border:1px solid var(--border-red);
+  background:rgba(12,13,18,0.78);
+  color:#f4f1ec;
+  font:600 11px var(--font-ui);
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+  display:none;
+}
+.intro-sound-btn.show{display:inline-flex;align-items:center;gap:6px}
+body.intro-active{overflow:hidden}
 </style>
 </head>
 
 <body>
+
+<!-- Intro Video Splash (Hafanka Studio) -->
+<div class="intro-splash" id="introSplash" role="dialog" aria-label="Intro Hafanka Studio">
+  <video id="introVideo" src="assets/intro-hafanka.mp4" autoplay muted playsinline preload="auto"></video>
+  <button class="intro-sound-btn" id="introSoundBtn" type="button">Aktifkan Suara</button>
+  <button class="intro-skip" id="introSkipBtn" type="button">Lewati</button>
+</div>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="section-veil" id="sectionVeil" aria-hidden="true"></div>
 
@@ -855,5 +927,58 @@ document.querySelectorAll("a[href^='#']").forEach((anchor) => {
 });
 </script>
 
+<script>
+// 4. Intro Video Otomatis saat pertama masuk / reload (relog)
+(function initIntroSplash(){
+  const splash = document.getElementById("introSplash");
+  const video = document.getElementById("introVideo");
+  const skipBtn = document.getElementById("introSkipBtn");
+  const soundBtn = document.getElementById("introSoundBtn");
+  if (!splash || !video) return;
+
+  let finished = false;
+  let fallbackTimer = null;
+
+  function hideIntro() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(fallbackTimer);
+    splash.classList.add("is-hidden");
+    document.body.classList.remove("intro-active");
+    setTimeout(() => {
+      video.pause();
+      splash.remove();
+    }, 700);
+  }
+
+  document.body.classList.add("intro-active");
+
+  // Coba play dengan suara dulu; jika diblokir browser, fallback ke muted autoplay
+  video.muted = false;
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.then === "function") {
+    playPromise.catch(() => {
+      video.muted = true;
+      soundBtn.classList.add("show");
+      video.play().catch(() => hideIntro());
+    });
+  }
+
+  soundBtn.addEventListener("click", () => {
+    video.muted = false;
+    video.currentTime = 0;
+    video.play().then(() => {
+      soundBtn.classList.remove("show");
+    }).catch(() => {});
+  });
+
+  skipBtn.addEventListener("click", hideIntro);
+  video.addEventListener("ended", hideIntro);
+  video.addEventListener("error", hideIntro);
+
+  // Fallback keamanan agar tidak pernah macet (durasi video ~5 detik)
+  fallbackTimer = setTimeout(hideIntro, 8500);
+})();
+</script>
 </body>
 </html>
