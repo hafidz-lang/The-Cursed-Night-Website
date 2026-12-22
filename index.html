@@ -609,45 +609,6 @@ footer{
   object-fit:contain;
   display:block;
 }
-.intro-skip{
-  position:fixed;
-  right:20px;
-  bottom:calc(20px + env(safe-area-inset-bottom));
-  z-index:210;
-  padding:9px 16px;
-  border-radius:3px;
-  border:1px solid rgba(255,255,255,0.22);
-  background:rgba(12,13,18,0.78);
-  color:#f4f1ec;
-  font:600 11px var(--font-ui);
-  letter-spacing:1.4px;
-  text-transform:uppercase;
-  cursor:pointer;
-  backdrop-filter:blur(6px);
-  transition:background .2s ease,border-color .2s ease;
-}
-.intro-skip:hover{
-  background:rgba(193,44,55,0.85);
-  border-color:#e0636a;
-}
-.intro-sound-btn{
-  position:fixed;
-  left:20px;
-  bottom:calc(20px + env(safe-area-inset-bottom));
-  z-index:210;
-  padding:9px 16px;
-  border-radius:3px;
-  border:1px solid var(--border-red);
-  background:rgba(12,13,18,0.78);
-  color:#f4f1ec;
-  font:600 11px var(--font-ui);
-  letter-spacing:1.4px;
-  text-transform:uppercase;
-  cursor:pointer;
-  backdrop-filter:blur(6px);
-  display:none;
-}
-.intro-sound-btn.show{display:inline-flex;align-items:center;gap:6px}
 body.intro-active{overflow:hidden}
 </style>
 </head>
@@ -656,10 +617,9 @@ body.intro-active{overflow:hidden}
 
 <!-- Intro Video Splash (Hafanka Studio) -->
 <div class="intro-splash" id="introSplash" role="dialog" aria-label="Intro Hafanka Studio">
-  <video id="introVideo" src="assets/intro-hafanka.mp4" autoplay muted playsinline preload="auto"></video>
-  <button class="intro-sound-btn" id="introSoundBtn" type="button">Aktifkan Suara</button>
-  <button class="intro-skip" id="introSkipBtn" type="button">Lewati</button>
+  <video id="introVideo" src="assets/intro-hafanka.mp4" autoplay playsinline preload="auto"></video>
 </div>
+
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="section-veil" id="sectionVeil" aria-hidden="true"></div>
 
@@ -928,12 +888,10 @@ document.querySelectorAll("a[href^='#']").forEach((anchor) => {
 </script>
 
 <script>
-// 4. Intro Video Otomatis saat pertama masuk / reload (relog)
+// 4. Intro Video Otomatis (tanpa tombol lewati / tombol suara)
 (function initIntroSplash(){
   const splash = document.getElementById("introSplash");
   const video = document.getElementById("introVideo");
-  const skipBtn = document.getElementById("introSkipBtn");
-  const soundBtn = document.getElementById("introSoundBtn");
   if (!splash || !video) return;
 
   let finished = false;
@@ -953,26 +911,31 @@ document.querySelectorAll("a[href^='#']").forEach((anchor) => {
 
   document.body.classList.add("intro-active");
 
-  // Coba play dengan suara dulu; jika diblokir browser, fallback ke muted autoplay
+  // Coba putar langsung dengan suara
   video.muted = false;
+  video.volume = 1.0;
   const playPromise = video.play();
   if (playPromise && typeof playPromise.then === "function") {
     playPromise.catch(() => {
+      // Jika browser memblokir autoplay bersuara, putar muted dulu
+      // lalu otomatis nyalakan suara saat pengguna menyentuh/klik layar
       video.muted = true;
-      soundBtn.classList.add("show");
       video.play().catch(() => hideIntro());
+
+      const enableAudio = () => {
+        if (!finished) {
+          video.muted = false;
+          video.volume = 1.0;
+          video.play().catch(() => {});
+        }
+        window.removeEventListener("pointerdown", enableAudio);
+        window.removeEventListener("keydown", enableAudio);
+      };
+      window.addEventListener("pointerdown", enableAudio, { once: true });
+      window.addEventListener("keydown", enableAudio, { once: true });
     });
   }
 
-  soundBtn.addEventListener("click", () => {
-    video.muted = false;
-    video.currentTime = 0;
-    video.play().then(() => {
-      soundBtn.classList.remove("show");
-    }).catch(() => {});
-  });
-
-  skipBtn.addEventListener("click", hideIntro);
   video.addEventListener("ended", hideIntro);
   video.addEventListener("error", hideIntro);
 
